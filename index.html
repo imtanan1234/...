@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Personal Vault</title>
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Apply saved theme before paint to avoid flash
+    (function() {
+      var t = localStorage.getItem('personal_vault_theme');
+      if (!t) t = 'dark'; // default to dark
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
   <div class="app">
@@ -63,6 +71,10 @@
         <div class="search-wrap">
           <input type="text" id="searchInput" placeholder="Search your information..." />
         </div>
+        <button class="theme-toggle" id="themeToggle" title="Switch theme" aria-label="Toggle theme">
+          <span class="theme-toggle-icon icon-sun">☀</span>
+          <span class="theme-toggle-icon icon-moon">☽</span>
+        </button>
         <button class="btn-primary" id="addNewBtn">+ Add New</button>
       </header>
 
