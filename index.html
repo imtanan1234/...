@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Personal Vault</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">PV</div>
+        <div class="brand-text">
+          <h1>Personal Vault</h1>
+          <p>Store your info securely</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <p class="nav-label">Categories</p>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">●</span> All Items
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button class="nav-item" data-filter="personal">
+          <span class="nav-icon" style="color:#6366f1">●</span> Personal
+          <span class="nav-count" id="count-personal">0</span>
+        </button>
+        <button class="nav-item" data-filter="contact">
+          <span class="nav-icon" style="color:#10b981">●</span> Contact
+          <span class="nav-count" id="count-contact">0</span>
+        </button>
+        <button class="nav-item" data-filter="address">
+          <span class="nav-icon" style="color:#f59e0b">●</span> Address
+          <span class="nav-count" id="count-address">0</span>
+        </button>
+        <button class="nav-item" data-filter="financial">
+          <span class="nav-icon" style="color:#ef4444">●</span> Financial
+          <span class="nav-count" id="count-financial">0</span>
+        </button>
+        <button class="nav-item" data-filter="notes">
+          <span class="nav-icon" style="color:#8b5cf6">●</span> Notes
+          <span class="nav-count" id="count-notes">0</span>
+        </button>
+        <button class="nav-item" data-filter="other">
+          <span class="nav-icon" style="color:#6b7280">●</span> Other
+          <span class="nav-count" id="count-other">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-secondary" id="exportBtn">Export Backup</button>
+        <button class="btn-secondary" id="importBtn">Import Backup</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search your information..." />
+        </div>
+        <button class="btn-primary" id="addNewBtn">+ Add New</button>
+      </header>
+
+      <!-- Security notice -->
+      <div class="notice" id="securityNotice">
+        <strong>Security note:</strong> This site stores data locally in your browser only (localStorage).
+        Do not store bank card PINs, passwords, or other high-risk secrets here.
+        <button class="notice-close" id="noticeClose">×</button>
+      </div>
+
+      <!-- Stats -->
+      <section class="stats" id="statsSection">
+        <div class="stat-card">
+          <p class="stat-label">Total Items</p>
+          <p class="stat-value" id="statTotal">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Last Updated</p>
+          <p class="stat-value" id="statUpdated">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Storage Used</p>
+          <p class="stat-value" id="statSize">0 KB</p>
+        </div>
+      </section>
+
+      <!-- Items grid -->
+      <section class="items-grid" id="itemsGrid"></section>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">📋</div>
+        <h2>No items yet</h2>
+        <p>Click "Add New" to store your first piece of information.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Information</h2>
+        <button class="modal-close" id="modalClose">×</button>
+      </div>
+
+      <form id="infoForm">
+        <input type="hidden" id="itemId" />
+
+        <div class="form-row">
+          <label for="itemTitle">Title</label>
+          <input type="text" id="itemTitle" placeholder="e.g. My Passport Number" required />
+        </div>
+
+        <div class="form-row">
+          <label for="itemCategory">Category</label>
+          <select id="itemCategory">
+            <option value="personal">Personal</option>
+            <option value="contact">Contact</option>
+            <option value="address">Address</option>
+            <option value="financial">Financial</option>
+            <option value="notes">Notes</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="itemValue">Value / Content</label>
+          <input type="text" id="itemValue" placeholder="e.g. A1234567B" />
+        </div>
+
+        <div class="form-row">
+          <label for="itemNotes">Notes (optional)</label>
+          <textarea id="itemNotes" rows="3" placeholder="Any extra details..."></textarea>
+        </div>
+
+        <div class="form-row form-actions">
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Modal -->
+  <div class="modal-overlay" id="viewModalOverlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="viewTitle">Item</h2>
+        <button class="modal-close" id="viewClose">×</button>
+      </div>
+      <div class="view-body" id="viewBody"></div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="viewEdit">Edit</button>
+        <button class="btn-danger" id="viewDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
