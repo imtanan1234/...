@@ -4,6 +4,7 @@
    ========================================================= */
 
 const STORAGE_KEY = "personal_vault_items";
+const THEME_KEY = "personal_vault_theme";
 
 // State
 let items = [];
@@ -27,6 +28,7 @@ const importFile     = document.getElementById("importFile");
 const toast          = document.getElementById("toast");
 const securityNotice = document.getElementById("securityNotice");
 const noticeClose    = document.getElementById("noticeClose");
+const themeToggle    = document.getElementById("themeToggle");
 
 // Modal refs
 const modalOverlay   = document.getElementById("modalOverlay");
@@ -438,7 +440,29 @@ function seedSampleIfEmpty() {
   }
 }
 
+// ---------- Theme ----------
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "dark";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  showToast(next === "dark" ? "Dark mode" : "Light mode");
+}
+
+themeToggle.addEventListener("click", toggleTheme);
+
+// Sync theme if system preference changes and user hasn't picked manually
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  if (!localStorage.getItem(THEME_KEY)) {
+    document.documentElement.setAttribute("data-theme", e.matches ? "dark" : "light");
+  }
+});
+
 // ---------- Init ----------
 loadItems();
 seedSampleIfEmpty();
-render();
+render()
